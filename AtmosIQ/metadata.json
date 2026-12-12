@@ -1,0 +1,6 @@
+{
+  "name": "AtmosIQ",
+  "description": "AI-powered hyperlocal environmental intelligence platform combining real-time weather monitoring, CPCB & global air quality analytics, interactive MapLibre geospatial mapping, ML uncertainty forecasting, satellite remote sensing, and grounded AI decision support.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

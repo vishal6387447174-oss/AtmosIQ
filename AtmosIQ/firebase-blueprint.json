@@ -1,0 +1,106 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated AtmosIQ user preferences and profile metadata isolated per user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "tempUnit": { "type": "string", "enum": ["C", "F"] },
+        "aqiStandard": { "type": "string", "enum": ["CPCB_IN", "US_EPA"] },
+        "theme": { "type": "string", "enum": ["dark", "light"] },
+        "timezone": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "tempUnit", "aqiStandard", "theme", "createdAt", "updatedAt"]
+    },
+    "SavedLocation": {
+      "title": "SavedLocation",
+      "description": "A user-bookmarked city or neighbourhood monitored in AtmosIQ.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "locationId": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "^[a-zA-Z0-9_\\-\\.]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "state": { "type": "string", "maxLength": 100 },
+        "country": { "type": "string", "maxLength": 100 },
+        "lat": { "type": "number" },
+        "lon": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "locationId", "name", "lat", "lon", "createdAt"]
+    },
+    "AlertRule": {
+      "title": "AlertRule",
+      "description": "User-defined environmental threshold rule for AQI, PM2.5, temperature, rainfall, or risk alerts.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "locationId": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "locationName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "metric": { "type": "string", "enum": ["cpcb_aqi", "pm25", "temperature_c", "rainfall_mm", "risk_score"] },
+        "operator": { "type": "string", "enum": ["gt", "lt"] },
+        "threshold": { "type": "number" },
+        "channel": { "type": "string", "enum": ["in_app", "email_digest"] },
+        "enabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "locationId", "locationName", "metric", "operator", "threshold", "channel", "enabled", "createdAt", "updatedAt"]
+    },
+    "ReportRecord": {
+      "title": "ReportRecord",
+      "description": "Generated environmental report metadata stored in user history.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "reportType": { "type": "string", "maxLength": 64 },
+        "locationName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "format": { "type": "string", "enum": ["CSV", "PDF"] },
+        "summary": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "reportType", "locationName", "format", "summary", "createdAt"]
+    },
+    "Organization": {
+      "title": "Organization",
+      "description": "Enterprise workspace configuration owned by an organization administrator.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "plan": { "type": "string", "enum": ["Starter", "Research", "Enterprise"] },
+        "monitoredSitesLimit": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "plan", "monitoredSitesLimit", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and display/unit preferences strictly accessible by the owner or bootstrapped admin."
+    },
+    "/users/{userId}/savedLocations/{locationId}": {
+      "schema": { "$ref": "#/entities/SavedLocation" },
+      "description": "User saved environmental monitoring locations."
+    },
+    "/users/{userId}/alertRules/{ruleId}": {
+      "schema": { "$ref": "#/entities/AlertRule" },
+      "description": "User configured environmental threshold alert rules."
+    },
+    "/users/{userId}/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ReportRecord" },
+      "description": "History of generated CSV and PDF environmental reports."
+    },
+    "/organizations/{orgId}": {
+      "schema": { "$ref": "#/entities/Organization" },
+      "description": "Enterprise organizations owned by authenticated workspace administrators."
+    }
+  }
+}
